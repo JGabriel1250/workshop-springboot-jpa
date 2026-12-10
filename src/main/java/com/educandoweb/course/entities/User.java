@@ -24,7 +24,7 @@ public class User implements Serializable {
     public User() {
     }
 
-    public User(long id, String nome, String email, String phone, String password) {
+    public User(Long id, String nome, String email, String phone, String password) {
         this.id = id;
         this.name = nome;
         this.email = email;
