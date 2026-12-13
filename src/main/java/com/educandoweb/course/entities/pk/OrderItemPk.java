@@ -2,6 +2,7 @@ package com.educandoweb.course.entities.pk;
 
 import com.educandoweb.course.entities.Order;
 import com.educandoweb.course.entities.Product;
+import jakarta.persistence.Embeddable;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
@@ -9,6 +10,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
+@Embeddable
 public class OrderItemPk implements Serializable {
 
     @Serial
