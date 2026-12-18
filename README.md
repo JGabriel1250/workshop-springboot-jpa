@@ -8,7 +8,7 @@ API RESTful desenvolvida em Java com Spring Boot e JPA/Hibernate para gerenciame
 
 A aplicação está em produção no **Render**, empacotada com **Docker** e conectada a um banco **PostgreSQL na nuvem (Neon)**.
 
-- **URL Base:** `https://workshop-springboot-jpa-v9ls.onrender.com`
+- **URL Base (e Painel Web):** `https://workshop-springboot-jpa-v9ls.onrender.com`
 - **Rotas públicas para teste rápido:**
   - `GET /users`
   - `GET /orders`
@@ -16,6 +16,18 @@ A aplicação está em produção no **Render**, empacotada com **Docker** e con
   - `GET /categories`
 
 > **Observação:** Por estar hospedada no plano gratuito do Render, a instância entra em repouso após períodos de inatividade. A primeira requisição pode levar cerca de 50 segundos para acordar o servidor.
+
+---
+
+## Interface Web de Testes (Vitrine API)
+
+Ao acessar a raiz da aplicação (`/`), o próprio Spring Boot serve uma página estática (`src/main/resources/static/index.html`) que permite testar e visualizar os dados da API diretamente no navegador, sem precisar configurar CORS ou abrir o Postman:
+
+- **Usuários (`/users`):** CRUD completo (listar, buscar por ID, criar, editar e excluir).
+- **Pedidos (`/orders`), Produtos (`/products`) e Categorias (`/categories`):** visualização dos registros retornados pelos endpoints `GET`.
+- **Feedback de respostas:** exibição do código HTTP e das mensagens de erro padronizadas (`StandardError`).
+
+> **Nota sobre o front-end:** O foco deste projeto é o desenvolvimento **back-end**. A interface web em HTML, CSS e JavaScript puro foi **gerada 100% por IA sob minha supervisão**, com o único objetivo de facilitar o teste visual e a demonstração do funcionamento da API.
 
 ---
 
@@ -39,7 +51,7 @@ A aplicação segue o padrão de arquitetura em camadas lógicas para desacoplar
 
 ```mermaid
 flowchart TD
-    Client([Cliente HTTP / Postman]) --> Resource[Resource Layer - REST Controllers]
+    Client([Navegador - Vitrine API / Postman]) --> Resource[Resource Layer - REST Controllers]
     Resource --> Service[Service Layer - Regras de Negócio]
     Service --> Repository[Data Access Layer - Spring Data JPA Repositories]
     Repository --> DB[(Banco de Dados - H2 / PostgreSQL)]
@@ -162,7 +174,7 @@ A API utiliza `@ControllerAdvice` (`ResourceExceptionHandler`) para interceptar 
    ```
 
 3. Acesse os recursos:
-   - **API Base:** `http://localhost:8080`
+   - **Painel Web / API Base:** `http://localhost:8080`
    - **Console do Banco H2:** `http://localhost:8080/h2-console`
      - **JDBC URL:** `jdbc:h2:mem:testdb`
      - **User Name:** `sa`
