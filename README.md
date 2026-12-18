@@ -4,16 +4,32 @@ API RESTful desenvolvida em Java com Spring Boot e JPA/Hibernate para gerenciame
 
 ---
 
+## API em Produção (Deploy)
+
+A aplicação está em produção no **Render**, empacotada com **Docker** e conectada a um banco **PostgreSQL na nuvem (Neon)**.
+
+- **URL Base:** `https://workshop-springboot-jpa-v9ls.onrender.com`
+- **Rotas públicas para teste rápido:**
+  - `GET /users`
+  - `GET /orders`
+  - `GET /products`
+  - `GET /categories`
+
+> **Observação:** Por estar hospedada no plano gratuito do Render, a instância entra em repouso após períodos de inatividade. A primeira requisição pode levar cerca de 50 segundos para acordar o servidor.
+
+---
+
 ## Tecnologias Utilizadas
 
-* **Linguagem:** Java 25
-* **Framework:** Spring Boot 4.2.0 (Spring Web, Spring Data JPA)
-* **ORM:** Hibernate
-* **Gerenciador de Dependências:** Maven
-* **Bancos de Dados:**
-  * **H2 Database** (perfil `test` em memória com *database seeding* automático)
-  * **PostgreSQL** (perfil `dev` para persistência relacional)
-* **Servidor Embutido:** Apache Tomcat
+- **Linguagem:** Java 25
+- **Framework:** Spring Boot 4.2.0 (Spring Web, Spring Data JPA)
+- **ORM:** Hibernate
+- **Gerenciador de Dependências:** Maven
+- **Bancos de Dados:**
+  - **H2 Database** (perfil `test` em memória com *database seeding* automático)
+  - **PostgreSQL** (perfil `dev` local e perfil `prod` na nuvem via **Neon**)
+- **Servidor Embutido:** Apache Tomcat
+- **Containerização & Deploy:** Docker e Render
 
 ---
 
@@ -122,18 +138,18 @@ classDiagram
 
 A API utiliza `@ControllerAdvice` (`ResourceExceptionHandler`) para interceptar falhas e retornar respostas JSON padronizadas (`StandardError` com `timestamp`, `status`, `error`, `message` e `path`):
 
-* **`404 Not Found` (`ResourceNotFoundException`):** ID inexistente em consultas, atualizações ou deleções.
-* **`400 Bad Request` (`DatabaseException`):** Violação de integridade referencial ao tentar excluir um usuário que possui pedidos vinculados.
+- **`404 Not Found` (`ResourceNotFoundException`):** ID inexistente em consultas, atualizações ou deleções.
+- **`400 Bad Request` (`DatabaseException`):** Violação de integridade referencial ao tentar excluir um usuário que possui pedidos vinculados.
 
 ---
 
 ## Como Executar o Projeto
 
 ### Pré-requisitos
-* **JDK 25** instalado
-* **Maven** (ou uso do wrapper `./mvnw` incluído no projeto)
+- **JDK 25** instalado
+- **Maven** (ou uso do wrapper `./mvnw` incluído no projeto)
 
-### Passo a passo
+### Passo a passo (perfil `test` com H2)
 1. Clone o repositório:
    ```bash
    git clone [https://github.com/JGabriel1250/workshop-springboot-jpa.git](https://github.com/JGabriel1250/workshop-springboot-jpa.git)
@@ -146,11 +162,11 @@ A API utiliza `@ControllerAdvice` (`ResourceExceptionHandler`) para interceptar 
    ```
 
 3. Acesse os recursos:
-   * **API Base:** `http://localhost:8080`
-   * **Console do Banco H2:** `http://localhost:8080/h2-console`
-     * **JDBC URL:** `jdbc:h2:mem:testdb`
-     * **User Name:** `sa`
-     * **Password:** *(em branco)*
+   - **API Base:** `http://localhost:8080`
+   - **Console do Banco H2:** `http://localhost:8080/h2-console`
+     - **JDBC URL:** `jdbc:h2:mem:testdb`
+     - **User Name:** `sa`
+     - **Password:** *(em branco)*
 
 ---
 
