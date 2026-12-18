@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Vitrine API — painel de demonstração</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #718096;
+      --line: #e6ebf2;
+      --surface: #ffffff;
+      --canvas: #f5f7fb;
+      --blue: #4263eb;
+      --blue-dark: #3451cf;
+      --green: #148568;
+      --red: #c43d4d;
+      --shadow: 0 12px 35px rgba(32, 54, 91, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; padding: 28px 18px; color: #dce5ff; background: #17243b; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 38px; color: white; font-size: 17px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; color: white; background: var(--blue); font-size: 20px; }
+    .nav-label { padding: 0 12px 10px; color: #8492b0; font-size: 10px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav { display: grid; gap: 6px; }
+    .nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; color: #b7c3dc; background: transparent; text-align: left; transition: background .16s, color .16s; }
+    .nav button:hover { color: white; background: rgba(255,255,255,.07); }
+    .nav button[aria-selected="true"] { color: white; background: #2b3d60; box-shadow: inset 3px 0 var(--blue); }
+    .nav-icon { display: inline-grid; width: 22px; place-items: center; font-size: 17px; }
+    .side-note { margin: auto 8px 0; padding: 15px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #aebbd4; font-size: 12px; line-height: 1.55; }
+    .side-note strong { display: block; margin-bottom: 4px; color: white; font-size: 12px; }
+    main { min-width: 0; padding: 34px clamp(18px, 4vw, 56px) 54px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+    .eyebrow { margin: 0 0 6px; color: var(--blue); font-size: 11px; font-weight: 750; letter-spacing: 1.25px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px; }
+    .connection { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: #526179; background: white; font-size: 12px; white-space: nowrap; }
+    .connection::before { width: 7px; height: 7px; border-radius: 50%; background: #26a67b; content: ""; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: appear .2s ease-out; }
+    @keyframes appear { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .intro { margin: 7px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .card { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px 22px; border-bottom: 1px solid var(--line); }
+    .card-head h2, .form-title { margin: 0; font-size: 16px; letter-spacing: -.25px; }
+    .card-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .card-body { padding: 21px 22px; }
+    .users-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, .85fr); align-items: start; gap: 20px; }
+    .form-card { padding: 21px; }
+    .form-title { margin-bottom: 5px; }
+    .form-hint { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .fields { display: grid; gap: 14px; }
+    .field label { display: block; margin-bottom: 6px; color: #526179; font-size: 12px; font-weight: 650; }
+    .field input, .search-input { width: 100%; height: 41px; padding: 0 12px; border: 1px solid #dfe5ee; border-radius: 8px; outline: 0; color: var(--ink); background: white; transition: border .15s, box-shadow .15s; }
+    .field input:focus, .search-input:focus { border-color: #8398f5; box-shadow: 0 0 0 3px rgba(66,99,235,.11); }
+    .field input::placeholder, .search-input::placeholder { color: #a2adbd; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 700; transition: .15s; }
+    .btn:disabled { cursor: wait; opacity: .65; }
+    .btn-primary { color: white; background: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-light { border-color: var(--line); color: #526179; background: white; }
+    .btn-light:hover { background: #f7f9fc; }
+    .btn-danger { border-color: #f0d7db; color: var(--red); background: #fff8f8; }
+    .btn-danger:hover { background: #fff0f1; }
+    .btn-small { min-height: 29px; padding: 0 9px; font-size: 11px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-row .search-input { max-width: 180px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 16px; color: #8290a4; background: #fbfcfe; font-size: 10px; font-weight: 750; letter-spacing: .75px; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 13px 16px; border-top: 1px solid #edf0f5; color: #42516a; font-size: 12px; vertical-align: middle; }
+    td strong { color: var(--ink); font-weight: 650; }
+    .actions { display: flex; gap: 6px; white-space: nowrap; }
+    .empty { padding: 36px 16px; color: var(--muted); text-align: center; }
+    .result { display: none; margin-bottom: 20px; padding: 12px 15px; border: 1px solid; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+    .result.visible { display: flex; gap: 10px; align-items: flex-start; }
+    .result.success { border-color: #cceadd; color: #236d53; background: #f2fbf6; }
+    .result.error { border-color: #f2d2d6; color: #993d49; background: #fff5f5; }
+    .result-code { flex: 0 0 auto; padding: 2px 6px; border-radius: 5px; background: rgba(0,0,0,.05); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 750; }
+    .result-text { min-width: 0; overflow-wrap: anywhere; }
+    .result-text strong { display: block; margin-bottom: 2px; }
+    .notice { margin-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .price { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .status-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; color: #556785; background: #eef2f8; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 205px minmax(0,1fr); }
+      .users-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .shell { display: block; }
+      .sidebar { padding: 15px 14px 12px; }
+      .brand { padding: 0 7px 15px; }
+      .nav-label, .side-note { display: none; }
+      .nav { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+      .nav button { flex-direction: column; justify-content: center; gap: 4px; min-height: 58px; padding: 7px 3px; font-size: 10px; }
+      .nav button[aria-selected="true"] { box-shadow: inset 0 -3px var(--blue); }
+      main { padding: 24px 14px 38px; }
+      .topline { align-items: flex-start; }
+      .connection { padding: 7px 9px; font-size: 10px; }
+      .card-head { align-items: flex-start; flex-direction: column; }
+      .search-row { width: 100%; }
+      .search-row .search-input { flex: 1; max-width: none; }
+      .card-body { padding: 15px; }
+      .form-card { padding: 18px; }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>Vitrine API</span></div>
+      <div class="nav-label">Explorar recursos</div>
+      <nav class="nav" role="tablist" aria-label="Recursos da API">
+        <button type="button" role="tab" aria-selected="true" data-panel="users"><span class="nav-icon">♙</span>Usuários</button>
+        <button type="button" role="tab" aria-selected="false" data-panel="orders"><span class="nav-icon">▤</span>Pedidos</button>
+        <button type="button" role="tab" aria-selected="false" data-panel="products"><span class="nav-icon">◈</span>Produtos</button>
+        <button type="button" role="tab" aria-selected="false" data-panel="categories"><span class="nav-icon">▦</span>Categorias</button>
+      </nav>
+      <div class="side-note"><strong>API REST Spring Boot</strong>Requisições feitas diretamente para este servidor usando URLs relativas.</div>
+    </aside>
+
+    <main>
+      <header class="topline">
+        <div><p class="eyebrow">Painel de demonstração</p><h1 id="page-title">Usuários</h1></div>
+        <div class="connection">Mesmo servidor</div>
+      </header>
+
+      <div id="result" class="result" role="status" aria-live="polite">
+        <span id="result-code" class="result-code"></span>
+        <div class="result-text"><strong id="result-title"></strong><span id="result-message"></span></div>
+      </div>
+
+      <section id="panel-users" class="panel active" role="tabpanel">
+        <p class="intro">Gerencie usuários pela API: consulte a lista ou um registro por ID, crie, atualize e remova dados.</p>
+        <div class="users-layout">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Usuários cadastrados</h2><p>GET /users</p></div>
+              <div class="search-row">
+                <input id="user-search-id" class="search-input" type="number" min="1" placeholder="Buscar por ID" aria-label="ID do usuário">
+                <button id="user-search" class="btn btn-light" type="button">Buscar</button>
+                <button id="user-refresh" class="btn btn-primary" type="button">Listar</button>
+              </div>
+            </div>
+            <div id="users-table" class="table-wrap"></div>
+          </div>
+
+          <form id="user-form" class="card form-card">
+            <h2 id="form-title" class="form-title">Novo usuário</h2>
+            <p id="form-hint" class="form-hint">Preencha os campos para enviar um POST para /users.</p>
+            <input id="user-id" type="hidden">
+            <div class="fields">
+              <div class="field"><label for="user-name">Nome</label><input id="user-name" name="name" type="text" autocomplete="name" required placeholder="Ex.: Maria Silva"></div>
+              <div class="field"><label for="user-email">E-mail</label><input id="user-email" name="email" type="email" autocomplete="email" required placeholder="maria@exemplo.com"></div>
+              <div class="field"><label for="user-phone">Telefone</label><input id="user-phone" name="phone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999"></div>
+              <div id="password-field" class="field"><label for="user-password">Senha</label><input id="user-password" name="password" type="password" autocomplete="new-password" placeholder="Senha do usuário"></div>
+            </div>
+            <div class="button-row">
+              <button id="user-save" class="btn btn-primary" type="submit">Criar usuário</button>
+              <button id="user-cancel" class="btn btn-light" type="button" hidden>Cancelar edição</button>
+            </div>
+            <p class="notice">Na edição, a API atualiza <code>name</code>, <code>email</code> e <code>phone</code>; a senha é enviada somente na criação.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="panel-orders" class="panel" role="tabpanel">
+        <p class="intro">Consulte pedidos e informações principais retornadas pelo endpoint GET /orders.</p>
+        <div class="card">
+          <div class="card-head"><div><h2>Pedidos</h2><p>GET /orders</p></div><button class="btn btn-primary" type="button" data-load="orders">Atualizar lista</button></div>
+          <div id="orders-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="panel-products" class="panel" role="tabpanel">
+        <p class="intro">Consulte o catálogo de produtos e suas categorias pelo endpoint GET /products.</p>
+        <div class="card">
+          <div class="card-head"><div><h2>Produtos</h2><p>GET /products</p></div><button class="btn btn-primary" type="button" data-load="products">Atualizar lista</button></div>
+          <div id="products-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="panel-categories" class="panel" role="tabpanel">
+        <p class="intro">Consulte as categorias disponíveis pelo endpoint GET /categories.</p>
+        <div class="card">
+          <div class="card-head"><div><h2>Categorias</h2><p>GET /categories</p></div><button class="btn btn-primary" type="button" data-load="categories">Atualizar lista</button></div>
+          <div id="categories-table" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var resultBox = document.getElementById("result");
+      var panelTitles = { users: "Usuários", orders: "Pedidos", products: "Produtos", categories: "Categorias" };
+      var orderStatuses = {
+        WAITING_PAYMENT: "Aguardando pagamento",
+        PAID: "Pago",
+        SHIPPED: "Enviado",
+        DELIVERED: "Entregue",
+        CANCELED: "Cancelado"
+      };
+
+      function showResult(status, title, message, isError) {
+        resultBox.className = "result visible " + (isError ? "error" : "success");
+        document.getElementById("result-code").textContent = status;
+        document.getElementById("result-title").textContent = title;
+        document.getElementById("result-message").textContent = message || "";
+      }
+
+      function hideResult() {
+        resultBox.className = "result";
+      }
+
+      async function request(url, options) {
+        var response;
+        try {
+          response = await fetch(url, options || {});
+        } catch (error) {
+          showResult("—", "Falha de conexão", error.message || "Não foi possível conectar à API.", true);
+          throw error;
+        }
+
+        var body = null;
+        var raw = await response.text();
+        if (raw) {
+          try {
+            body = JSON.parse(raw);
+          } catch (error) {
+            body = raw;
+          }
+        }
+
+        if (!response.ok) {
+          var message = body && typeof body === "object" ? body.message : body;
+          if (!message) message = response.statusText || "A requisição não foi concluída.";
+          showResult(response.status, "Erro HTTP " + response.status, message, true);
+          var apiError = new Error(String(message));
+          apiError.status = response.status;
+          throw apiError;
+        }
+
+        showResult(response.status, "Requisição concluída", response.statusText || "Sucesso", false);
+        return body;
+      }
+
+      function cellText(value) {
+        if (value === null || value === undefined || value === "") return "—";
+        return String(value);
+      }
+
+      function fillTable(elementId, headings, rows) {
+        var target = document.getElementById(elementId);
+        target.textContent = "";
+        var table = document.createElement("table");
+        var thead = document.createElement("thead");
+        var headerRow = document.createElement("tr");
+        headings.forEach(function (heading) {
+          var th = document.createElement("th");
+          th.textContent = heading;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        if (!rows.length) {
+          var emptyRow = document.createElement("tr");
+          var emptyCell = document.createElement("td");
+          emptyCell.colSpan = headings.length;
+          emptyCell.className = "empty";
+          emptyCell.textContent = "Nenhum registro encontrado.";
+          emptyRow.appendChild(emptyCell);
+          tbody.appendChild(emptyRow);
+        } else {
+          rows.forEach(function (row) {
+            var tr = document.createElement("tr");
+            row.forEach(function (value) {
+              var td = document.createElement("td");
+              if (value && value.nodeType === 1) td.appendChild(value);
+              else td.textContent = cellText(value);
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        }
+        table.appendChild(tbody);
+        target.appendChild(table);
+      }
+
+      function loadUsers(users) {
+        var rows = users.map(function (user) {
+          var name = document.createElement("strong");
+          name.textContent = cellText(user.name);
+          var actions = document.createElement("div");
+          actions.className = "actions";
+          var edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "btn btn-light btn-small";
+          edit.textContent = "Editar";
+          edit.addEventListener("click", function () { beginEdit(user); });
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn btn-danger btn-small";
+          remove.textContent = "Excluir";
+          remove.addEventListener("click", function () { deleteUser(user.id); });
+          actions.appendChild(edit);
+          actions.appendChild(remove);
+          return [user.id, name, user.email, user.phone, actions];
+        });
+        fillTable("users-table", ["ID", "Nome", "E-mail", "Telefone", "Ações"], rows);
+      }
+
+      async function fetchUsers() {
+        try {
+          var users = await request("/users");
+          loadUsers(Array.isArray(users) ? users : []);
+        } catch (error) {
+          if (error.status) fillTable("users-table", ["ID", "Nome", "E-mail", "Telefone", "Ações"], []);
+        }
+      }
+
+      async function searchUser() {
+        var id = document.getElementById("user-search-id").value.trim();
+        if (!id) {
+          showResult("—", "Informe um ID", "Digite o ID do usuário que deseja buscar.", true);
+          return;
+        }
+        try {
+          var user = await request("/users/" + encodeURIComponent(id));
+          loadUsers(user ? [user] : []);
+        } catch (error) {
+          if (error.status) fillTable("users-table", ["ID", "Nome", "E-mail", "Telefone", "Ações"], []);
+        }
+      }
+
+      function beginEdit(user) {
+        document.getElementById("user-id").value = user.id;
+        document.getElementById("user-name").value = user.name || "";
+        document.getElementById("user-email").value = user.email || "";
+        document.getElementById("user-phone").value = user.phone || "";
+        document.getElementById("user-password").value = "";
+        document.getElementById("password-field").hidden = true;
+        document.getElementById("user-password").required = false;
+        document.getElementById("form-title").textContent = "Editar usuário #" + user.id;
+        document.getElementById("form-hint").textContent = "As alterações serão enviadas via PUT para /users/" + user.id + ".";
+        document.getElementById("user-save").textContent = "Salvar alterações";
+        document.getElementById("user-cancel").hidden = false;
+        document.getElementById("user-name").focus();
+      }
+
+      function resetForm() {
+        document.getElementById("user-form").reset();
+        document.getElementById("user-id").value = "";
+        document.getElementById("password-field").hidden = false;
+        document.getElementById("user-password").required = false;
+        document.getElementById("form-title").textContent = "Novo usuário";
+        document.getElementById("form-hint").textContent = "Preencha os campos para enviar um POST para /users.";
+        document.getElementById("user-save").textContent = "Criar usuário";
+        document.getElementById("user-cancel").hidden = true;
+      }
+
+      async function saveUser(event) {
+        event.preventDefault();
+        var id = document.getElementById("user-id").value;
+        var payload = {
+          name: document.getElementById("user-name").value.trim(),
+          email: document.getElementById("user-email").value.trim(),
+          phone: document.getElementById("user-phone").value.trim()
+        };
+        var method = id ? "PUT" : "POST";
+        var url = id ? "/users/" + encodeURIComponent(id) : "/users";
+        if (!id) payload.password = document.getElementById("user-password").value;
+
+        try {
+          await request(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          resetForm();
+          await fetchUsers();
+        } catch (error) {
+          // A resposta HTTP já é apresentada por request().
+        }
+      }
+
+      async function deleteUser(id) {
+        if (!window.confirm("Excluir o usuário #" + id + "?")) return;
+        try {
+          await request("/users/" + encodeURIComponent(id), { method: "DELETE" });
+          if (document.getElementById("user-id").value === String(id)) resetForm();
+          await fetchUsers();
+        } catch (error) {
+          // A resposta HTTP já é apresentada por request().
+        }
+      }
+
+      function formatDate(value) {
+        if (!value) return "—";
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? value : date.toLocaleString("pt-BR");
+      }
+
+      function money(value) {
+        if (value === null || value === undefined) return "—";
+        return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      async function fetchResource(resource) {
+        var tableId = resource + "-table";
+        try {
+          var records = await request("/" + resource);
+          records = Array.isArray(records) ? records : [];
+          if (resource === "orders") {
+            fillTable(tableId, ["ID", "Data", "Cliente", "Status", "Total"], records.map(function (order) {
+              return [
+                order.id,
+                formatDate(order.moment),
+                order.client ? order.client.name : "—",
+                orderStatuses[order.orderStatus] || order.orderStatus,
+                money(order.total)
+              ];
+            }));
+          } else if (resource === "products") {
+            fillTable(tableId, ["ID", "Produto", "Descrição", "Preço", "Categorias"], records.map(function (product) {
+              var categories = Array.isArray(product.categories) ? product.categories.map(function (category) { return category.name; }).join(", ") : "";
+              return [product.id, product.nome, product.description, money(product.price), categories || "—"];
+            }));
+          } else {
+            fillTable(tableId, ["ID", "Categoria"], records.map(function (category) {
+              return [category.id, category.name];
+            }));
+          }
+        } catch (error) {
+          if (error.status) fillTable(tableId, ["ID", "Registro"], []);
+        }
+      }
+
+      document.querySelectorAll(".nav button").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var panel = button.getAttribute("data-panel");
+          document.querySelectorAll(".nav button").forEach(function (item) {
+            item.setAttribute("aria-selected", item === button ? "true" : "false");
+          });
+          document.querySelectorAll(".panel").forEach(function (item) {
+            item.classList.toggle("active", item.id === "panel-" + panel);
+          });
+          document.getElementById("page-title").textContent = panelTitles[panel];
+          hideResult();
+          if (panel !== "users") fetchResource(panel);
+        });
+      });
+
+      document.getElementById("user-form").addEventListener("submit", saveUser);
+      document.getElementById("user-cancel").addEventListener("click", resetForm);
+      document.getElementById("user-refresh").addEventListener("click", fetchUsers);
+      document.getElementById("user-search").addEventListener("click", searchUser);
+      document.getElementById("user-search-id").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") searchUser();
+      });
+      document.querySelectorAll("[data-load]").forEach(function (button) {
+        button.addEventListener("click", function () { fetchResource(button.getAttribute("data-load")); });
+      });
+
+      fetchUsers();
+    }());
+  </script>
+</body>
+</html>
